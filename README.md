@@ -10,9 +10,9 @@ Wind the lamp, slip away from the sound, restore four breakers in any order and 
 
 ![The Archivist at the threshold of the records stacks](screenshots/01-cover.jpg)
 
-| Phase II · Listening | Phase III · Blackout hunt | Ascent complete |
+| Phase II · Listening | Ascent complete | Filament lost |
 | --- | --- | --- |
-| ![Winding the lamp at 16%](screenshots/02-crank-dilemma.jpg) | ![An arm reaches around the boiler](screenshots/03-blackout-hunt.jpg) | ![Escaping with nine pages](screenshots/04-escape-ascent-complete.jpg) |
+| ![Winding the lamp at 16%](screenshots/02-crank-dilemma.jpg) | ![Escaping with nine pages](screenshots/03-escape-ascent-complete.jpg) | ![The lamp falls in the boiler cellar](screenshots/04-death-filament-lost.jpg) |
 
 ## Run locally
 
@@ -24,7 +24,7 @@ Use WASD and the mouse. Shift crouches. Drag to look or use the arrows if the br
 
 F or left click toggles the beam. Hold R or the right button to wind. The lamp drains fastest at full power. Beam contact makes the Archivist recoil at first. Once two circuits are live it listens for patterns in your winding. After the fourth, keep enough charge to stop its rush. Break sight around corners and behind cabinets.
 
-## Incident pages · v4
+## Incident pages
 
 Six men signed in. Why did the clerk issue seven lamps?
 
@@ -47,15 +47,15 @@ In PowerShell, set `$env:NODE_PATH = (Resolve-Path ../low-watt-qa/node_modules).
 
 ## Reproduce the frames
 
-Append the query to the local URL. Remove it to play. Frames 1–3 use fixed gameplay checkpoints with the live renderer and HUD. Both endings replay inputs from a fresh start before the camera settles. The report shows the statistics from that run. The separate Chrome driver takes its own route.
+Append the query to the local URL. Remove it to play. The v5 gallery includes both endings. Frames 3 and 4 replay inputs from a fresh start before the camera settles. The report shows the statistics from that run. The separate Chrome driver takes its own route. Frames 1, 2 and 5 use fixed gameplay checkpoints with the live renderer and HUD.
 
 | Query | Location | Capture |
 | --- | --- | --- |
 | `?shot=1` | Amber records stacks | [The Archivist peers into the beam](screenshots/01-cover.jpg) |
 | `?shot=2` | Green pump gallery | [Winding at 16% gives away your position](screenshots/02-crank-dilemma.jpg) |
-| `?shot=3` | Vermilion boiler cellar | [The pursuit continues under emergency lights](screenshots/03-blackout-hunt.jpg) |
-| `?shot=4` | Steel blue freight lift | [The gate closes with all nine pages aboard](screenshots/04-escape-ascent-complete.jpg) |
-| `?shot=5` | Boiler cellar floor | [Filament lost · alternate ending](candidates/05-death-filament-lost.jpg) |
+| `?shot=3` | Steel blue freight lift | [Ascent complete · 9/9 pages](screenshots/03-escape-ascent-complete.jpg) |
+| `?shot=4` | Vermilion boiler cellar | [Filament lost · 3/9 pages](screenshots/04-death-filament-lost.jpg) |
+| `?shot=5` | Boiler aisle | [Blackout hunt · optional chase frame](candidates/05-blackout-hunt.jpg) |
 
 With the same Chrome setup, run `node tools/capture.mjs ../low-watt-frames` to render each frame twice in fresh browser contexts and save the matching JPEGs. Run `node tools/capture.mjs` without an output path to compare them byte for byte with the repository on the original machine. Fonts, Chrome and GPU differences can change the bytes elsewhere. Only the four views in `screenshots/` are included by `main.ts`.
 

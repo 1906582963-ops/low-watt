@@ -7,12 +7,13 @@ import {fileURLToPath} from 'node:url'
 const {chromium}=createRequire(import.meta.url)('playwright-core')
 const root=fileURLToPath(new URL('../',import.meta.url))
 const output=process.argv[2]
-const names=[
-  'screenshots/01-cover.jpg','screenshots/02-crank-dilemma.jpg',
-  'screenshots/03-blackout-hunt.jpg','screenshots/04-escape-ascent-complete.jpg',
-  'candidates/05-death-filament-lost.jpg'
+const frames=[
+  ['screenshots/01-cover.jpg','OBSERVING',2],
+  ['screenshots/02-crank-dilemma.jpg','HEARD THE CRANK',5],
+  ['screenshots/03-escape-ascent-complete.jpg','ASCENT COMPLETE',9],
+  ['screenshots/04-death-filament-lost.jpg','FILAMENT LOST',3],
+  ['candidates/05-blackout-hunt.jpg','BLACKOUT HUNT',7]
 ]
-const cues=[/OBSERVING/,/HEARD THE CRANK/,/BLACKOUT HUNT/,/ASCENT COMPLETE/,/FILAMENT LOST/]
 const origin='http://127.0.0.1:8471'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 async function render(number){
@@ -31,8 +32,9 @@ async function render(number){
   await page.goto(origin+'/?shot='+number)
   await page.waitForSelector('html[data-ready=yes]',{state:'attached',timeout:20000})
   const hud=await page.locator('body').innerText()
-  assert.match(hud,cues[number-1])
-  assert.match(hud,/PAGES [0-9]\/9/)
+  const [name,cue,pages]=frames[number-1]
+  assert(hud.includes(cue),name+' missing '+cue)
+  assert(hud.includes('PAGES '+pages+'/9'),name+' has the wrong page count')
   const jpeg=await page.screenshot({type:'jpeg',quality:86})
   assert(jpeg.length<=262144)
   assert.deepEqual(errors,[])
@@ -40,7 +42,7 @@ async function render(number){
   return jpeg
 }
 try{
-  for(const [i,name] of names.entries()){
+  for(const [i,[name,cue,pages]] of frames.entries()){
     const data=await render(i+1)
     assert(data.equals(await render(i+1)),'Frame changed on reload: '+name)
     if(output){
@@ -50,7 +52,7 @@ try{
     }else{
       assert(data.equals(await readFile(resolve(root,name))),'Local JPEG differs: '+name)
     }
-    console.log('PASS  '+name+'  '+data.length+' bytes')
+    console.log('PASS  ?shot='+(i+1)+'  '+name+'  '+cue+'  PAGES '+pages+'/9  '+data.length+' bytes')
   }
 }finally{
   await browser.close()
