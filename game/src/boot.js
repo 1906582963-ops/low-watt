@@ -8,7 +8,7 @@ import {move} from './navigation.js'
 
 const canvas=document.getElementById('view')
 const shot=new URLSearchParams(location.search).get('shot')
-const still=/^[1-4]$/.test(shot||'')
+const still=/^[1-5]$/.test(shot||'')
 const audio=soundscape()
 let graphics
 try{graphics=projection(canvas)}
@@ -44,7 +44,8 @@ function act(action){
       change('play')
       keys.acquire()
       break
-    case 'help':back=mode;change('help');break
+    case 'help':
+    case 'journal':back=mode;change(action);break
     case 'back':change(back);break
     case 'pause':audio.pause();change('pause');break
     case 'title':

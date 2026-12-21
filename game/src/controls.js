@@ -26,7 +26,7 @@ export function controls(canvas,mode,act,look){
     if(k==='Escape'){
       if(playing())act('pause')
       else if(mode()==='pause')act('resume')
-      else if(mode()==='help')act('back')
+      else if(['help','journal'].includes(mode()))act('back')
       return
     }
     if(!playing()){

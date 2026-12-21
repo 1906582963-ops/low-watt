@@ -1,6 +1,11 @@
 import {bearing,distance,panels} from './annex.js'
 import {route} from './navigation.js'
 import {newRun,simulate} from './objectives.js'
+import {incidents} from './incidents.js'
+
+// Detour through the crew lockers into the south end of the pump gallery.
+// The boiler and vault sheets lie on our way out of their breaker rooms.
+export const fullShift=['P1',{x:37.16,z:46.43},'P7',2,3,4,'P9','P5','P3',1,'P6','P2',0]
 
 // A deterministic input replay for the lift. Position, inventory, encounters and
 // elapsed time belong exclusively to the same fixed-step simulation used in play.
@@ -25,17 +30,30 @@ export function playShift(order=[2,3,4,1,0],observe=()=>{},linger=false){
   }
   function walkTo(target,id){
     const path=route(state,target)
-    if(!path.length)throw Error('No route to panel '+id)
+    if(!path.length)throw Error('No route to '+id)
     for(const point of path){
       let attempts=0
       while(distance(state,point)>.079){
-        if(++attempts>720)throw Error('Blocked on way to panel '+id)
+        if(++attempts>720)throw Error('Blocked on way to '+id)
         face(point)
         step({forward:1})
       }
     }
   }
   for(const id of order){
+    if(typeof id==='string'){
+      const page=incidents.find(p=>'P'+p.id===id)
+      if(!page)throw Error('Unknown page '+id)
+      if(!state.pages.has(page.id)){
+        walkTo({x:page.x+Math.sin(page.yaw),z:page.z+Math.cos(page.yaw)},id)
+        if(!state.pages.has(page.id))throw Error('Missed page '+id)
+      }
+      continue
+    }
+    if(typeof id==='object'){
+      walkTo(id,'waypoint')
+      continue
+    }
     const panel=panels[id]
     walkTo({x:panel.x,z:panel.z+panel.face*1.62},id)
     face(panel)

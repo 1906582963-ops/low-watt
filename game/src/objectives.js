@@ -3,6 +3,7 @@ import {clear} from './navigation.js'
 import {makeArchivist,stalk} from './archivist.js'
 import {walk,recover} from './survivor.js'
 import {windLamp,emitNoise} from './lamp.js'
+import {collectIncident} from './incidents.js'
 
 export function newRun(){
   return {
@@ -10,6 +11,7 @@ export function newRun(){
     hp:3,hurt:0,safe:0,low:false,recovered:false,time:0,end:'',fall:0,
     charge:72,on:true,lit:true,winding:false,windTime:0,tick:0,crank:0,noise:0,
     room:1,seen:new Set([1]),fixed:new Set(),phase:1,blackout:0,
+    pages:new Set(),lastPage:null,readUntil:0,
     enemy:makeArchivist(),sounds:[],events:[],focus:null,
     notice:'Restore four breakers   /   Hold TAB for floor plan',until:6
   }
@@ -42,6 +44,7 @@ export function simulate(s,input,dt){
   walk(s,input,dt)
   s.room=roomAt(s).id
   s.seen.add(s.room)
+  collectIncident(s)
   const p=focusPanel(s)
   if(input.use && p){
     if(p.id) restore(s,p)

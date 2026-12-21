@@ -1,18 +1,21 @@
-LOW WATT v3 | Node v24.15.0 | Chrome | 1280x720 captures
+LOW WATT v4 | Node v24.15.0 | Chrome | 1280x720 captures
 node tools/verify.mjs --browser
 PASS  Freight lift locked before power
-PASS  ASCENT COMPLETE   B2@1346  B3@2459  B4@3059  B1@5030  LIFT@7154   ticks=7154 rooms=11 hp=3 winding clicks=76
-PASS  ASCENT COMPLETE   B3@1983  B4@2583  B2@3686  B1@5531  LIFT@7637   ticks=7637 rooms=11 hp=2 winding clicks=76
-PASS  FILAMENT LOST   B1@1751  B2@3906  B3@4997   ticks=5941 rooms=9 hp=0 winding clicks=70
+PASS  ASCENT COMPLETE   P1@155  B2@1346  B3@2459  P8@2625  B4@3059  P4@4787  B1@5030  P2@6552  LIFT@7154   ticks=7154 rooms=11 pages=4/9 hp=3 winding clicks=76
+PASS  ASCENT COMPLETE   P1@155  B3@1983  P8@2149  B4@2583  B2@3686  P4@5297  B1@5531  P2@7033  LIFT@7637   ticks=7637 rooms=11 pages=4/9 hp=2 winding clicks=76
+PASS  ASCENT COMPLETE   P1@175  P7@1366  B2@1776  B3@2786  P8@2952  B4@3371  P9@3532  P5@4825  P3@5468  B1@6644  P4@6809  P6@8398  P2@9173  LIFT@10076   ticks=10076 rooms=14 pages=9/9 hp=2 winding clicks=76
+PASS  FILAMENT LOST   P1@155  P2@490  B1@1751  P4@1914  B2@3906  B3@4997   ticks=5941 rooms=9 pages=3/9 hp=0 winding clicks=70
+PASS  Chrome FILAMENT LOST  BREAKERS 0/4 · PAGES 1/9 · ROOMS 3/14 · INTEGRITY 0/3 · PHASE I · 00:11  |  journal and retry OK
 Chrome  [E] RESTORE BREAKER 02
 Chrome  [E] RESTORE BREAKER 03
 Chrome  [E] RESTORE BREAKER 04
 Chrome  [E] RESTORE BREAKER 01
 Chrome  [E] PULL LIFT GATE
-PASS  Chrome ASCENT COMPLETE  BREAKERS 4/4 · ROOMS 11/14 · INTEGRITY 1/3 · PHASE III · 01:08  |  retry OK
+PASS  Chrome ASCENT COMPLETE  BREAKERS 4/4 · PAGES 4/9 · ROOMS 11/14 · INTEGRITY 1/3 · PHASE III · 01:08  |  retry OK
 
-Two independent capture passes, byte-identical JPEGs (bytes)
-01-cover.jpg 117047
-02-crank-dilemma.jpg 132348
-03-escape-ascent-complete.jpg 140880
-04-death-filament-lost.jpg 106313
+node tools/capture.mjs | Two reloads and checked-in JPEGs byte-identical
+PASS  screenshots/01-cover.jpg  131640 bytes
+PASS  screenshots/02-crank-dilemma.jpg  141368 bytes
+PASS  screenshots/03-blackout-hunt.jpg  131497 bytes
+PASS  screenshots/04-escape-ascent-complete.jpg  142984 bytes
+PASS  candidates/05-death-filament-lost.jpg  106923 bytes

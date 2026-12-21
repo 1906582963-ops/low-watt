@@ -82,7 +82,7 @@ export function projection(canvas){
   const target=new T.WebGLRenderTarget(1,1,{type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType})
   target.depthTexture=new T.DepthTexture(1,1)
   const {uniforms,draw}=airborneLight(target)
-  const {districts,m,pilots,levers,gates}=buildAnnex(scene)
+  const {districts,m,pilots,levers,gates,sheets}=buildAnnex(scene)
   // Uneven patches of old glazed tile break up reflected bulbs on the floor.
   m.floor.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
@@ -172,7 +172,8 @@ export function projection(canvas){
     }
     shaft.intensity=(s.room===1?2:0)+ascent*21
     alarm.position.set(s.x+.58*Math.sin(s.yaw),1.48,s.z-.58*Math.cos(s.yaw))
-    alarm.intensity=drop*27
+    const emergency=s.phase===3 && palette===zone(12)?1-drop:0
+    alarm.intensity=drop*27+emergency*11
     const power=s.lit?(.22+.78*Math.min(1,s.charge/58))*(s.charge<18?.83+.17*Math.sin(t*36):1):0
     const offset=uniforms.offset.value
     offset.set(.28-drop*.56,-.22+.19*drop+(s.winding?.062:0),-.51)
@@ -189,7 +190,7 @@ export function projection(canvas){
     uniforms.power.value=power*(1-ascent)
     uniforms.spread.value=Math.tan(spot.angle)*.5
     scene.background.setHex(palette.fog)
-    scene.fog.color.copy(scene.background).lerp(galleryFog,inGallery).lerp(alarmFog,drop)
+    scene.fog.color.copy(scene.background).lerp(galleryFog,inGallery).lerp(alarmFog,drop+emergency)
     ambient.color.setHex(palette.sky)
     ambient.groundColor.setHex(palette.light)
     ambient.intensity=(s.phase===3?.63:.82)+ascent*.85+drop*1.12
@@ -199,9 +200,11 @@ export function projection(canvas){
     motes.position.y=.045*Math.sin(t*.85)
     motes.material.opacity=.19*power
     for(const mesh of districts) mesh.visible=mesh.geometry.boundingBox.distanceToPoint(camera.position)<26
+    for(const {page,sheet} of sheets)sheet.visible=!s.pages.has(page.id) && distance(page,s)<19
     for(const p of pilots){
       p.dist=distance(p,s)
-      p.active=p.priority===1 || p.priority===2 || s.phase!==3 || s.blackout<.025*p.z
+      const grid=s.phase!==3 || s.blackout<.025*p.z
+      p.active=p.priority===4?!grid:grid || p.priority===1 || p.priority===2
       p.lamp.visible=p.dist<23 && p.active
       p.rank=p.dist-(p.priority===2?3:p.priority===3?5:0)
     }
@@ -215,14 +218,14 @@ export function projection(canvas){
       uniforms.hazeTint.value[n++].set(...p.palette.haze).lerp(emergencyHaze,drop)
       l.color.setHex(p.palette.light).lerp(alarm.color,drop)
       l.position.set(p.x,p.y-.19,p.z)
-      l.intensity=(p.priority===3?14:p.priority===2?8:6.7)*(.94+.06*Math.sin(15*t+p.x))
+      l.intensity=(p.priority===4?23:p.priority===3?14:p.priority===2?8:6.7)*(.94+.06*Math.sin(15*t+p.x))
       if(p.palette===zone(11))l.intensity*=1.55
       if(p.palette===zone(1))l.intensity*=1.4+ascent
       if(p.palette===zone(12))l.intensity*=1.64
       const spill=p.palette===palette?1:1-.86*ascent
       l.intensity*=spill*(1+drop*.6)
       axis.copy(l.position).applyMatrix4(camera.matrixWorldInverse)
-      const density=(p.priority===3?Math.min(.78,.036+p.dist*p.dist*.006):.061)*spill
+      const density=(p.priority===4?.74:p.priority===3?Math.min(.78,.036+p.dist*p.dist*.006):.061)*spill
       haze.set(axis.x,axis.y,axis.z,density*(p.palette===zone(1)?1+ascent*3:1))
       if(n===pools.length) break
     }

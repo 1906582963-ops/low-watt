@@ -75,6 +75,10 @@ export function soundscape(){
     }
     for(const event of s.events){
       switch(event){
+        case 'page':
+          note('noise',3700,0,.066,.23,0,-.24,.047)
+          note('noise',1670,0,.088,.24,.12,.1,.04)
+          break
         case 'click':note('noise',2340,0,.23,.092);break
         case 'spark':note('noise',1700,0,.085,.045);break
         case 'ratchet':

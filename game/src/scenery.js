@@ -1,6 +1,39 @@
 import * as T from 'three'
 import {rooms,doors,panels,walls,props,roomAt,zone} from './annex.js'
 import {surfaces,seeded,enamel,paint} from './surfaces.js'
+import {incidents} from './incidents.js'
+
+function pinSheets(scene){
+  const paper=new T.PlaneGeometry(.43,.56)
+  return incidents.map(page=>{
+    const map=paint(192,256,c=>{
+      c.fillStyle='#eddfbe'
+      c.fillRect(0,0,192,256)
+      c.fillStyle='#a4311e'
+      c.fillRect(0,12,192,42)
+      c.fillStyle='#fff4d7'
+      c.textAlign='center'
+      c.font='bold 30px monospace'
+      c.fillText('INCIDENT',96,44)
+      c.fillStyle='#302f26'
+      c.font='bold 106px monospace'
+      c.fillText(String(page.id).padStart(2,'0'),96,148)
+      c.font='bold 20px monospace'
+      c.fillText(page.title.toUpperCase(),96,176,166)
+      for(let j=0;j<5;j++)c.fillRect(15,189+j*10,j===4?93:162,4)
+      c.fillStyle='#82786c'
+      c.fillRect(70,0,52,16)
+    })
+    const sheet=new T.Mesh(paper,new T.MeshStandardMaterial({
+      map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.44,roughness:.94
+    }))
+    sheet.position.set(page.x,1.64,page.z)
+    sheet.rotation.y=page.yaw
+    sheet.rotateZ(.033*Math.sin(page.id*34))
+    scene.add(sheet)
+    return {page,sheet}
+  })
+}
 
 // Bake static geometry by district and finish, with UVs measured in metres.
 function foundry(scene,materials){
@@ -75,6 +108,14 @@ export function buildAnnex(scene){
       cyl('frame',x+.107*Math.sin(a),2.38,z+.107*Math.cos(a),.014,.23,.014)
     }
     bulb(x,2.39,z,3)
+  }
+  // Separate DC circuit for the caged red emergency lamps between boilers.
+  for(const [x,z] of [[60.72,15.15],[59.1,20.36],[60.93,25.75],[59.18,31.15]]){
+    cyl('frame',x,2.86,z,.036,.68,.036)
+    cyl('black',x,2.58,z,.37,.09,.37)
+    cyl('black',x,2.27,z,.21,.04,.21)
+    for(let j=0;j<6;j++)cyl('frame',x+.1*Math.sin(j*pi/3),2.4,z+.1*Math.cos(j*pi/3),.012,.32,.012)
+    bulb(x,2.41,z,4)
   }
   box('black',35.85,1.97,37,.08,1.37,5.4)
   for(let j=0;j<26;j++){
@@ -303,5 +344,5 @@ export function buildAnnex(scene){
     box('black',x+.09,2.25,z+.067,.215,.027,.01)
     box('black',x-.033,2.14,z+.067,.022,.267,.01,0,0,-.25)
   }
-  return {districts:bake(),m,pilots,levers,gates}
+  return {districts:bake(),m,pilots,levers,gates,sheets:pinSheets(scene)}
 }

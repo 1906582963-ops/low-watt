@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LOW WATT — 14 rooms, 4 breakers, 3 pursuit phases, a hand-crank lamp that calls the Archivist</title>
+  <title>LOW WATT — first-person 3D horror: 14 rooms, 21 doorways, 4 breakers, 3 pursuit phases, 9 incident pages, a hand-crank lamp that calls the Archivist</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./station.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -15,9 +15,10 @@
   <section id="hud" hidden>
     <div class="nw instrument">
       <small id="location"></small>
-      <div class="row"><span id="fuses"></span><strong id="lines"></strong></div>
+      <div class="row"><span id="fuses"></span><strong id="lines"></strong><strong id="pages"></strong></div>
+      <div id="objective"></div>
     </div>
-    <div class="ne instrument"><small id="phase"></small><div id="enemy"></div></div>
+    <div class="ne instrument"><small id="phase"></small><div id="enemy"></div><div id="warning"></div></div>
     <div class="sw instrument">
       <div class="row"><span class="bulb"></span><b id="watts"></b><strong id="action"></strong></div>
       <div id="track"><div id="energy"></div></div>
@@ -26,9 +27,10 @@
     <div class="se instrument"><div class="row">INTEGRITY <span id="hearts"></span></div><small id="watch"></small></div>
     <div id="reticle"></div><strong id="prompt"></strong>
     <div id="guide"></div>
+    <aside id="incident" hidden aria-live="polite"><small id="heading"></small><div id="entry"></div></aside>
     <div id="map" hidden><small>ANNEX B-4 &nbsp; / &nbsp; NORTH ↑</small>
       <canvas width="858" height="702" id="plan"></canvas>
-      <div>◆ YOU &nbsp; · &nbsp; 01—04 BREAKERS &nbsp; · &nbsp; L LIFT</div>
+      <div>◆ YOU &nbsp; · &nbsp; 01—04 BREAKERS &nbsp; · &nbsp; L LIFT &nbsp; · &nbsp; <b>▤ PAGE</b></div>
     </div>
   </section>
   <main id="panel"><article><h1>LOW WATT</h1><p>Starting the emergency generator…</p></article></main>

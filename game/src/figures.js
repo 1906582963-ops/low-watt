@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {paint} from './surfaces.js'
-import {doors,distance} from './annex.js'
+import {doors,distance,bearing} from './annex.js'
 
 const pi=Math.PI
 function part(parent,geometry,material,x,y,z){
@@ -79,6 +79,10 @@ export function archivistRig(scene,m){
     body.rotation.x=lean+.45*lunge+(duck?.24:0)
     body.rotation.z=.11+.035*Math.sin(t*1.6)
     body.position.y=.98-(duck?.16:0)
+    // Keep the mask turned toward the chase for a beat as the feet round a corner.
+    const glance=e.yaw-bearing(e,s)
+    const follow=e.mode==='search'?1-T.MathUtils.smoothstep(t-e.seenAt,.42,1.1):0
+    collar.rotation.y=follow*T.MathUtils.clamp(Math.atan2(Math.sin(glance),Math.cos(glance)),-1.05,1.05)
     hood.rotation.z=.38+.066*Math.cos(t*1.28)
     hood.rotation.x=-lean*.84
     arm.rotation.x=-lean-.16*Math.sin(e.stride)-lunge*1.6-(s.phase===3?.55:0)
