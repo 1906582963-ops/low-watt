@@ -33,6 +33,8 @@ In PowerShell, set `$env:NODE_PATH = (Resolve-Path ../low-watt-qa/node_modules).
 
 ## Four views of the annex
 
+In v3 the beam catches more dust near the lens, and less of the Archivist shows past the door jamb. The field of view opens up between the pumps. Winding makes charge and noise easier to read. When the lamp falls, the emergency wash lights the boiler tanks and the wet floor in red. The routes, enemy behaviour and ending conditions are unchanged.
+
 | Capture | Where | What happens |
 | --- | --- | --- |
 | [01](screenshots/01-cover.jpg) | Amber records stacks | The Archivist peers into the beam. |

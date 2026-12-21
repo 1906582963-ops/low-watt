@@ -37,6 +37,8 @@ i.live{background:var(--gold);box-shadow:0 0 8px var(--rule)}
 #enemy,#watch,#lines{font-weight:bold}
 #watts{font-size:1.63em;line-height:1}
 #action,#noise{font-size:.87em}
+.winding .sw{font-size:1.21em}
+.winding #action,.winding #noise{font-size:1.06em}
 #track{width:100%;min-width:12em;height:.59em;background:#504439;mask:repeating-linear-gradient(90deg,#111 0 calc(5% - 2px),transparent calc(5% - 2px) 5%)}
 #energy{height:100%;background:var(--gold);box-shadow:0 0 11px var(--gold)}
 .bulb{width:.9em;height:.97em;border:2px solid var(--gold);border-radius:60% 60% 44% 44%;position:relative}
@@ -77,6 +79,7 @@ footer,.ledger{color:#c0b49e;font-size:.9em;line-height:1.8;max-width:40em;text-
 dl{display:grid;grid-template-columns:auto 1fr;gap:.76em 1.5em;letter-spacing:.025em}
 dt{color:var(--gold);font-weight:bold}dd{margin:0}
 @media(max-height:540px),(max-width:780px){
+  .winding .sw{font-size:1.06em}
   :root{font-size:11px}.instrument{padding:.55em .7em}#guide{font-size:.83em;width:36vw}
   #panel{padding:3vw}.end article{padding:1em 1.5em}.help{padding:1em}
 }

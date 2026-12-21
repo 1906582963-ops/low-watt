@@ -60,6 +60,7 @@ export function instruments(s,muted,map){
   put('phase',phase(s)+'  '+['','●○○','●●○','●●●'][s.phase])
   put('enemy',e.attack?'MOVE AWAY':e.warning?'RUSH':e.burst?'RUN':threat && e.sees?'IN SIGHT':['','OBSERVER','LISTENER','BLACKOUT'][s.phase])
   put('watts',Math.ceil(s.charge-.000001)+'%')
+  byId('hud').classList.toggle('winding',!!s.winding)
   put('action',s.winding?'CRANKING':s.lit?'LAMP ON':s.charge?'LAMP OFF':'EMPTY')
   byId('energy').style.width=s.charge+'%'
   byId('energy').style.background=s.charge<20?'#e76527':''

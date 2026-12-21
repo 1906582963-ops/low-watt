@@ -2,7 +2,7 @@ import * as T from 'three'
 import {buildAnnex} from './scenery.js'
 import {archivistRig,dynamoRig} from './figures.js'
 import {paint,seeded} from './surfaces.js'
-import {distance,zone} from './annex.js'
+import {distance,rooms,zone} from './annex.js'
 
 // Integrate scattering only up to the first opaque surface along each view ray.
 function airborneLight(target){
@@ -38,10 +38,12 @@ function airborneLight(target){
           float t=(float(i)+jitter)/16.;
           float d=t*t*reach;
           vec2 fromLens=ray*d-offset.xy;
-          float radius=.045+spread*max(0.,d+offset.z);
+          float radius=.03+spread*max(0.,d+offset.z);
           float r=length(fromLens+offset.xy*d/7.)/radius;
-          float fog=1.-smoothstep(.06,1.,r);
-          scatter+=fog*fog*smoothstep(-offset.z,-offset.z+.18,d)*t*reach/(.58+d*d*.21);
+          float nearLens=1.-smoothstep(.95,2.8,d);
+          float fog=1.-smoothstep(.06+.16*nearLens,1.,r);
+          float falloff=(1.+2.8*nearLens)/(.58+d*d*.21);
+          scatter+=fog*fog*smoothstep(-offset.z,-offset.z+.18,d)*t*reach*falloff;
         }
         vec3 color=texture2D(room,st).rgb;
         color+=tint*power*scatter*.009;
@@ -101,7 +103,10 @@ export function projection(canvas){
   scene.add(ambient,spot,spot.target,camera)
   const shaft=new T.PointLight(0x7ce0f4,0,8,1.6)
   shaft.position.set(30,2.71,52.32)
-  const alarm=new T.PointLight(0xd9412e,0,8,1.5)
+  const alarm=new T.PointLight(0xe94c32,0,8,1.5)
+  const emergencyHaze=new T.Vector3(...zone(12).haze)
+  const alarmFog=new T.Color(0x6e2519)
+  const galleryFog=new T.Color(0x165236)
   scene.add(shaft,alarm)
   const pools=Array.from({length:4},()=>{
     const p=new T.PointLight(0xffa240,4,8,1.68)
@@ -127,6 +132,13 @@ export function projection(canvas){
   const motes=new T.Points(dust,new T.PointsMaterial({map:mote,color:0xffcd7d,size:.015,transparent:true,opacity:.27,depthWrite:false}))
   camera.add(motes)
   const lens=new T.Vector3(),axis=new T.Vector3()
+  const gallery=rooms.find(r=>r.id===11)
+  function setLens(angle){
+    camera.fov=angle
+    camera.updateProjectionMatrix()
+    const tangent=Math.tan(angle*Math.PI/360)
+    uniforms.fov.value.set(tangent*camera.aspect,tangent)
+  }
   let factor=1
   function resize(scale=factor){
     factor=scale
@@ -134,14 +146,17 @@ export function projection(canvas){
     renderer.setSize(width,height,false)
     target.setSize(width,height)
     camera.aspect=width/height
-    camera.updateProjectionMatrix()
-    const tangent=Math.tan(camera.fov*Math.PI/360)
-    uniforms.fov.value.set(tangent*camera.aspect,tangent)
+    setLens(camera.fov)
   }
   resize(Math.min(1,1600/innerWidth))
   addEventListener('resize',()=>resize(Math.min(1,1600/innerWidth)))
   function render(s){
     const palette=zone(s.room)
+    // Widen smoothly inside the gallery, leaving the doorways at the normal FOV.
+    const depth=Math.min(s.x-gallery.l,gallery.r-s.x,s.z-gallery.t,gallery.b-s.z)
+    const inGallery=T.MathUtils.smoothstep(depth,0,7)
+    const angle=64+17*inGallery
+    if(angle!==camera.fov)setLens(angle)
     const t=s.time+s.fall
     const drop=s.end==='lost'?Math.min(1,s.fall*1.5)**2:0
     const ascent=s.end==='won'?Math.min(1,s.fall*.67):0
@@ -156,15 +171,15 @@ export function projection(canvas){
       camera.position.set(T.MathUtils.lerp(s.x,30,ascent),1.62+ascent*.51,T.MathUtils.lerp(s.z,52.92,ascent))
     }
     shaft.intensity=(s.room===1?2:0)+ascent*21
-    alarm.position.set(s.x,1.73,s.z)
-    alarm.intensity=drop*15
+    alarm.position.set(s.x+.58*Math.sin(s.yaw),1.48,s.z-.58*Math.cos(s.yaw))
+    alarm.intensity=drop*27
     const power=s.lit?(.22+.78*Math.min(1,s.charge/58))*(s.charge<18?.83+.17*Math.sin(t*36):1):0
     const offset=uniforms.offset.value
     offset.set(.28-drop*.56,-.22+.19*drop+(s.winding?.062:0),-.51)
     lens.copy(offset).applyQuaternion(camera.quaternion).add(camera.position)
     lens.y=Math.max(.12,lens.y)
     spot.position.copy(lens)
-    spot.target.position.set(1.46*drop,0,-7).applyQuaternion(camera.quaternion).add(camera.position)
+    spot.target.position.set(2.14*drop,.17*drop,-7).applyQuaternion(camera.quaternion).add(camera.position)
     spot.angle=.30+.15*power
     spot.distance=11+9*power
     spot.intensity=power*(s.room===11?81:147)*(1-.76*drop)*(1-ascent)
@@ -174,10 +189,10 @@ export function projection(canvas){
     uniforms.power.value=power*(1-ascent)
     uniforms.spread.value=Math.tan(spot.angle)*.5
     scene.background.setHex(palette.fog)
-    scene.fog.color.copy(scene.background)
+    scene.fog.color.copy(scene.background).lerp(galleryFog,inGallery).lerp(alarmFog,drop)
     ambient.color.setHex(palette.sky)
     ambient.groundColor.setHex(palette.light)
-    ambient.intensity=(s.phase===3?.63:.82)+ascent*.85
+    ambient.intensity=(s.phase===3?.63:.82)+ascent*.85+drop*1.12
     scene.fog.density=s.phase===3?.083:.064
     motes.visible=s.lit && ascent<.5
     motes.rotation.z=t*.016
@@ -196,17 +211,18 @@ export function projection(canvas){
     for(const p of pilots){
       if(!p.lamp.visible || pools.slice(0,n).some(l=>distance(l.position,p)<1.2)) continue
       const l=pools[n],haze=uniforms.haze.value[n]
-      uniforms.hazeTint.value[n++].set(...p.palette.haze)
-      l.color.setHex(p.palette.light)
+      // During the alarm the neighbouring inspection lights also switch to red.
+      uniforms.hazeTint.value[n++].set(...p.palette.haze).lerp(emergencyHaze,drop)
+      l.color.setHex(p.palette.light).lerp(alarm.color,drop)
       l.position.set(p.x,p.y-.19,p.z)
       l.intensity=(p.priority===3?14:p.priority===2?8:6.7)*(.94+.06*Math.sin(15*t+p.x))
       if(p.palette===zone(11))l.intensity*=1.55
       if(p.palette===zone(1))l.intensity*=1.4+ascent
       if(p.palette===zone(12))l.intensity*=1.64
-      if(p.palette!==palette)l.intensity*=1-.86*Math.max(ascent,drop)
+      const spill=p.palette===palette?1:1-.86*ascent
+      l.intensity*=spill*(1+drop*.6)
       axis.copy(l.position).applyMatrix4(camera.matrixWorldInverse)
-      const density=(p.priority===3?Math.min(.78,.036+p.dist*p.dist*.006):.061)*
-        (p.palette===palette?1:1-.86*Math.max(ascent,drop))
+      const density=(p.priority===3?Math.min(.78,.036+p.dist*p.dist*.006):.061)*spill
       haze.set(axis.x,axis.y,axis.z,density*(p.palette===zone(1)?1+ascent*3:1))
       if(n===pools.length) break
     }
