@@ -11,8 +11,8 @@ const frames=[
   ['screenshots/01-cover.jpg','OBSERVING',2],
   ['screenshots/02-crank-dilemma.jpg','HEARD THE CRANK',5],
   ['screenshots/03-escape-ascent-complete.jpg','ASCENT COMPLETE',9],
-  ['screenshots/04-death-filament-lost.jpg','FILAMENT LOST',3],
-  ['candidates/05-blackout-hunt.jpg','BLACKOUT HUNT',7]
+  ['candidates/04-death-filament-lost.jpg','FILAMENT LOST',3],
+  ['screenshots/04-blackout-hunt.jpg','BLACKOUT HUNT',7]
 ]
 const origin='http://127.0.0.1:8471'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})

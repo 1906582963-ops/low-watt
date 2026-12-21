@@ -1,4 +1,4 @@
-LOW WATT v5 | Node v24.15.0 | Chrome | 1280x720 captures
+LOW WATT Final | Node v24.15.0 | Chrome | 1280x720 captures
 node tools/verify.mjs --browser
 PASS  Freight lift locked before power
 PASS  ASCENT COMPLETE   P1@155  B2@1346  B3@2459  P8@2625  B4@3059  P4@4787  B1@5030  P2@6552  LIFT@7154   ticks=7154 rooms=11 pages=4/9 hp=3 winding clicks=76
@@ -17,5 +17,5 @@ node tools/capture.mjs | Two reloads and checked-in JPEGs byte-identical
 PASS  ?shot=1  screenshots/01-cover.jpg  OBSERVING  PAGES 2/9  131640 bytes
 PASS  ?shot=2  screenshots/02-crank-dilemma.jpg  HEARD THE CRANK  PAGES 5/9  141368 bytes
 PASS  ?shot=3  screenshots/03-escape-ascent-complete.jpg  ASCENT COMPLETE  PAGES 9/9  142984 bytes
-PASS  ?shot=4  screenshots/04-death-filament-lost.jpg  FILAMENT LOST  PAGES 3/9  106923 bytes
-PASS  ?shot=5  candidates/05-blackout-hunt.jpg  BLACKOUT HUNT  PAGES 7/9  131497 bytes
+PASS  ?shot=4  candidates/04-death-filament-lost.jpg  FILAMENT LOST  PAGES 3/9  106923 bytes
+PASS  ?shot=5  screenshots/04-blackout-hunt.jpg  BLACKOUT HUNT  PAGES 7/9  131497 bytes

@@ -10,9 +10,9 @@ Wind the lamp, slip away from the sound, restore four breakers in any order and 
 
 ![The Archivist at the threshold of the records stacks](screenshots/01-cover.jpg)
 
-| Phase II · Listening | Ascent complete | Filament lost |
+| Phase II · Listening | Ascent complete | Phase III · Blackout hunt |
 | --- | --- | --- |
-| ![Winding the lamp at 16%](screenshots/02-crank-dilemma.jpg) | ![Escaping with nine pages](screenshots/03-escape-ascent-complete.jpg) | ![The lamp falls in the boiler cellar](screenshots/04-death-filament-lost.jpg) |
+| ![Winding the lamp at 16%](screenshots/02-crank-dilemma.jpg) | ![Escaping with nine pages](screenshots/03-escape-ascent-complete.jpg) | ![The Archivist reaches around a boiler under red emergency lights](screenshots/04-blackout-hunt.jpg) |
 
 ## Run locally
 
@@ -47,15 +47,15 @@ In PowerShell, set `$env:NODE_PATH = (Resolve-Path ../low-watt-qa/node_modules).
 
 ## Reproduce the frames
 
-Append the query to the local URL. Remove it to play. The v5 gallery includes both endings. Frames 3 and 4 replay inputs from a fresh start before the camera settles. The report shows the statistics from that run. The separate Chrome driver takes its own route. Frames 1, 2 and 5 use fixed gameplay checkpoints with the live renderer and HUD.
+Append the query to the local URL. Remove it to play. The final gallery uses shots 1, 2, 3 and 5 in that order. Shot 4 remains available as an alternate ending. Shots 3 and 4 replay inputs from a fresh start before the camera settles. The report shows the statistics from that run. The separate Chrome driver takes its own route. Shots 1, 2 and 5 use fixed gameplay checkpoints with the live renderer and HUD.
 
 | Query | Location | Capture |
 | --- | --- | --- |
 | `?shot=1` | Amber records stacks | [The Archivist peers into the beam](screenshots/01-cover.jpg) |
 | `?shot=2` | Green pump gallery | [Winding at 16% gives away your position](screenshots/02-crank-dilemma.jpg) |
 | `?shot=3` | Steel blue freight lift | [Ascent complete · 9/9 pages](screenshots/03-escape-ascent-complete.jpg) |
-| `?shot=4` | Vermilion boiler cellar | [Filament lost · 3/9 pages](screenshots/04-death-filament-lost.jpg) |
-| `?shot=5` | Boiler aisle | [Blackout hunt · optional chase frame](candidates/05-blackout-hunt.jpg) |
+| `?shot=5` | Vermilion boiler aisle | [Blackout hunt · 7/9 pages](screenshots/04-blackout-hunt.jpg) |
+| `?shot=4` | Boiler cellar floor | [Filament lost · alternate ending · 3/9 pages](candidates/04-death-filament-lost.jpg) |
 
 With the same Chrome setup, run `node tools/capture.mjs ../low-watt-frames` to render each frame twice in fresh browser contexts and save the matching JPEGs. Run `node tools/capture.mjs` without an output path to compare them byte for byte with the repository on the original machine. Fonts, Chrome and GPU differences can change the bytes elsewhere. Only the four views in `screenshots/` are included by `main.ts`.
 
