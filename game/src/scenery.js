@@ -63,6 +63,38 @@ export function buildAnnex(scene){
     scene.add(lamp)
     pilots.push({x,y,z,lamp,priority})
   }
+  // Caged inspection lamps between the tanks and above the archive loading bay.
+  for(const [x,z] of [[28.1,36.61],[32.3,28.3],[29,5.9],[42.3,20.2],[47.7,20.2],[59,19.2],[8,36.9],[42.1,40.5]]){
+    cyl('rubber',x,2.84,z,.038,.72,.038)
+    cyl('frame',x,2.52,z,.4,.095,.4)
+    cyl('black',x,2.28,z,.23,.044,.23)
+    for(let i=0;i<6;i++){
+      const a=pi*i/3
+      cyl('frame',x+.107*Math.sin(a),2.38,z+.107*Math.cos(a),.014,.23,.014)
+    }
+    bulb(x,2.39,z,3)
+  }
+  box('black',35.85,1.97,37,.08,1.37,5.4)
+  for(let j=0;j<26;j++){
+    const z=34.52+.197*j
+    box(j%3?'dim':'paint',35.796,1.97,z,.025,1.19,.16)
+  }
+  for(const y of [1.48,1.81,2.14,2.47])box('frame',35.76,y,37,.055,.067,5.32)
+  const notice=paint(192,256,c=>{
+    c.fillStyle='#cbb68c'
+    c.fillRect(0,0,192,256)
+    c.fillStyle='#3f3023'
+    c.font='bold 32px monospace'
+    c.fillText('CAUTION',19,43)
+    c.fillRect(18,53,156,6)
+    c.font='bold 68px Georgia'
+    c.fillText('B-4',28,126)
+    for(let i=0;i<9;i++)c.fillRect(18,i*10+149,i%3?151:120,4)
+  })
+  const form=new T.MeshStandardMaterial({map:notice,roughness:.89})
+  for(const [x,z,angle] of [[24.158,34.9,pi/2],[23.842,35.5,-pi/2],[31.7,42.158,0],[24.158,4.24,pi/2],[23.842,4.3,-pi/2],[28.3,24.158,0],[47.66,32.842,pi]]){
+    poster(form,x,1.63,z,.48,.64,angle)
+  }
   for(const r of rooms){
     const w=r.r-r.l,d=r.b-r.t
     box('floor',r.x,-.06,r.z,w,.12,d)
@@ -133,12 +165,13 @@ export function buildAnnex(scene){
         box('frame',x,y,z,w,.054,d)
         if(level===5) break
         for(let i=-w/2+.31;i<w/2-.1;i+=.485){
-          if(rand()<.16) continue
+          if(rand()<.22) continue
           const height=.27+rand()*.135,offset=rand()*.15-.075
           box(['linen','manila','paint','bone'][Math.floor(rand()*4)],x+i,y+height/2+.03,z+offset,.45,height,.78)
           box('paint',x+i,y+height,z+offset,.46,.07,.79)
           box('bone',x+i,y+.174,z+offset,.241,.113,.797)
           box('black',x+i,y+.184,z+offset,.144,.023,.805)
+          if(rand()<.22)box('bone',x+i,y+.091,z+offset,.203,.009,.94,.09,rand()*.19)
         }
       }
       continue

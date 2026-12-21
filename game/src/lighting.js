@@ -10,7 +10,8 @@ function airborneLight(target){
   const uniforms={
     room:{value:target.texture},depth:{value:target.depthTexture},
     fov:{value:new T.Vector2()},power:{value:1},spread:{value:.42},
-    offset:{value:new T.Vector3()},tint:{value:new T.Color()},clock:{value:0}
+    offset:{value:new T.Vector3()},tint:{value:new T.Color()},clock:{value:0},
+    haze:{value:Array.from({length:4},()=>new T.Vector4())}
   }
   const film=new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
@@ -21,6 +22,7 @@ function airborneLight(target){
       uniform sampler2D room,depth;
       uniform float power,spread,clock;
       uniform vec3 offset,tint;
+      uniform vec4 haze[4];
       uniform vec2 fov;
       varying vec2 st;
       float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
@@ -40,7 +42,16 @@ function airborneLight(target){
           scatter+=fog*fog*smoothstep(-offset.z,-offset.z+.18,d)*t*reach/(.58+d*d*.21);
         }
         vec3 color=texture2D(room,st).rgb;
-        color+=tint*power*scatter*.007;
+        color+=tint*power*scatter*.009;
+        vec3 view=vec3(ray,-1.);
+        for(int i=0;i<4;i++){
+          vec3 center=haze[i].xyz;
+          float along=clamp(dot(center,view)/dot(view,view),0.,reach);
+          vec3 miss=center-view*along;
+          float d2=dot(miss,miss);
+          float glow=.066/(.056+d2)+.15*exp(-d2*.41);
+          color+=vec3(1.,.405,.079)*glow*haze[i].w*smoothstep(.3,2.,along);
+        }
         vec2 edge=st-.5;
         color*=1.-.68*smoothstep(.11,.57,dot(edge,edge));
         gl_FragColor=vec4(color,1.);
@@ -130,24 +141,24 @@ export function projection(canvas){
     const shock=Math.max(0,s.hurt-1.8)*(1-drop)
     const bob=.018*Math.sin(s.gait*2)+.005*Math.sin(2*t)
     camera.position.set(s.x,T.MathUtils.lerp(s.eye+bob,.225,drop),s.z)
-    camera.rotation.set(s.pitch*(1-drop)+.043*drop+shock*.08*Math.sin(44*t),
+    camera.rotation.set(s.pitch*(1-drop)-.078*drop+shock*.08*Math.sin(44*t),
       -s.yaw+ascent*Math.PI,drop*.489+shock*.084*Math.sin(t*38)+.004*Math.cos(s.gait),'YXZ')
     if(ascent) camera.position.set(30,1.62+ascent*.86,52.9)
     const power=s.lit?(.22+.78*Math.min(1,s.charge/58))*(s.charge<18?.83+.17*Math.sin(t*36):1):0
     const offset=uniforms.offset.value
-    offset.set(.28-drop*.56,-.22+.15*drop+(s.winding?.062:0),-.51)
+    offset.set(.28-drop*.56,-.22+.19*drop+(s.winding?.062:0),-.51)
     lens.copy(offset).applyQuaternion(camera.quaternion).add(camera.position)
     lens.y=Math.max(.12,lens.y)
     spot.position.copy(lens)
-    spot.target.position.set(0,0,-7).applyQuaternion(camera.quaternion).add(camera.position)
+    spot.target.position.set(1.46*drop,0,-7).applyQuaternion(camera.quaternion).add(camera.position)
     spot.angle=.30+.15*power
     spot.distance=11+9*power
-    spot.intensity=power*147
+    spot.intensity=power*(147+drop*91)
     spot.color.setRGB(1,.26+.235*power,.075+.082*power)
     uniforms.tint.value.copy(spot.color)
     uniforms.clock.value=t
     uniforms.power.value=power
-    uniforms.spread.value=Math.tan(spot.angle)*.7
+    uniforms.spread.value=Math.tan(spot.angle)*.5
     ambient.intensity=s.phase===3?.56:.72
     scene.fog.density=s.phase===3?.083:.064
     motes.visible=s.lit
@@ -157,20 +168,26 @@ export function projection(canvas){
     for(const mesh of districts) mesh.visible=mesh.geometry.boundingBox.distanceToPoint(camera.position)<26
     for(const p of pilots){
       p.dist=distance(p,s)
-      p.active=p.priority>0 || s.phase!==3 || s.blackout<.025*p.z
+      p.active=p.priority===1 || p.priority===2 || s.phase!==3 || s.blackout<.025*p.z
       p.lamp.visible=p.dist<23 && p.active
-      p.rank=p.dist-(p.priority===2?3:0)
+      p.rank=p.dist-(p.priority===2?3:p.priority===3?5:0)
     }
     pilots.sort((a,b)=>a.rank-b.rank)
+    camera.updateMatrixWorld()
     let n=0
     for(const p of pilots){
       if(!p.lamp.visible || pools.slice(0,n).some(l=>distance(l.position,p)<1.2)) continue
-      const l=pools[n++]
+      const l=pools[n],haze=uniforms.haze.value[n++]
       l.position.set(p.x,p.y-.19,p.z)
-      l.intensity=(p.priority===2?10.1:6.7)*(.94+.06*Math.sin(15*t+p.x))
+      l.intensity=(p.priority===3?14:p.priority===2?8:6.7)*(.94+.06*Math.sin(15*t+p.x))
+      axis.copy(l.position).applyMatrix4(camera.matrixWorldInverse)
+      haze.set(axis.x,axis.y,axis.z,p.priority===3?Math.min(.78,.036+p.dist*p.dist*.006):.061)
       if(n===pools.length) break
     }
-    while(n<pools.length) pools[n++].intensity=0
+    while(n<pools.length){
+      uniforms.haze.value[n].w=0
+      pools[n++].intensity=0
+    }
     for(const {p,lever,strip} of levers){
       const on=p.id?s.fixed.has(p.id):s.fixed.size===4
       lever.rotation.x=(on?-.72:.72)*p.face

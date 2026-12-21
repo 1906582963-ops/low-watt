@@ -50,17 +50,17 @@ export function controls(canvas,mode,act,look){
   canvas.addEventListener('mousedown',e=>{
     if(!playing())return
     if(e.button===2) wind=true
-    if(e.button===0) drag={dx:0,dy:0,moved:false}
+    if(e.button===0) drag={dx:0,dy:0,travel:0,moved:false}
   })
   document.addEventListener('mousemove',e=>{
     if(!playing())return
-    if(locked)look(e.movementX,e.movementY)
-    else if(drag){
+    if(drag){
       drag.dx+=e.movementX
       drag.dy+=e.movementY
-      if(Math.hypot(drag.dx,drag.dy)>5) drag.moved=true
-      if(drag.moved)look(e.movementX,e.movementY)
+      drag.travel+=Math.hypot(e.movementX,e.movementY)
+      if(drag.travel>5) drag.moved=true
     }
+    if(locked || drag?.moved)look(e.movementX,e.movementY)
   })
   document.addEventListener('mouseup',e=>{
     if(e.button===2)wind=false

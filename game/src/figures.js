@@ -71,7 +71,7 @@ export function archivistRig(scene,m){
   shadow.castShadow=false
   return s=>{
     const e=s.enemy,t=s.time
-    const duck=doors.some(d=>distance(e,d)<.89)
+    const duck=doors.some(d=>distance(e,d)<1.08)
     const lunge=e.attack/.55
     const lean=s.phase===3?.37:s.phase===2?.24:.13
     root.position.set(e.x,.015*Math.sin(e.stride*2),e.z)
