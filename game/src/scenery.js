@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {rooms,doors,panels,walls,props,roomAt} from './annex.js'
+import {rooms,doors,panels,walls,props,roomAt,zone} from './annex.js'
 import {surfaces,seeded,enamel,paint} from './surfaces.js'
 
 // Bake static geometry by district and finish, with UVs measured in metres.
@@ -57,11 +57,13 @@ export function buildAnnex(scene){
   const m=surfaces(), rand=seeded(1978), pi=Math.PI
   const {box,cyl,poster,ring,bake}=foundry(scene,m)
   const pilots=[],levers=[],gates=[]
+  const cores=new Map(rooms.map(r=>[r.id,new T.MeshBasicMaterial({color:zone(r.id).core,toneMapped:false})]))
   const bulb=(x,y,z,priority=0)=>{
-    const lamp=new T.Mesh(new T.SphereGeometry(.066,10,7),m.glow)
+    const id=roomAt({x,z}).id
+    const lamp=new T.Mesh(new T.SphereGeometry(.066,10,7),cores.get(id))
     lamp.position.set(x,y,z)
     scene.add(lamp)
-    pilots.push({x,y,z,lamp,priority})
+    pilots.push({x,y,z,lamp,priority,palette:zone(id)})
   }
   // Caged inspection lamps between the tanks and above the archive loading bay.
   for(const [x,z] of [[28.1,36.61],[32.3,28.3],[29,5.9],[42.3,20.2],[47.7,20.2],[59,19.2],[8,36.9],[42.1,40.5]]){
@@ -128,7 +130,7 @@ export function buildAnnex(scene){
     band('rust',1.29,.045,.022)
     band('frame',2.87,.09,.064)
   }
-  const signs=rooms.map(r=>enamel(r.name.toUpperCase(),String(r.id).padStart(2,'0')))
+  const signs=rooms.map(r=>enamel(r.name.toUpperCase(),String(r.id).padStart(2,'0'),false,zone(r.id)))
   for(const d of doors){
     const {x,z,vertical:v}=d
     function local(mat,u,y,f,w,h,depth){
@@ -141,15 +143,15 @@ export function buildAnnex(scene){
     for(const i of [-1,1]){
       local('frame',i*.884,1.1,0,.17,2.2,.37)
       local('black',i*.97,1.1,0,.06,2.2,.31)
-      for(const y of [.25,.38,.51,1.89,2.02]) local('stripe',i*.882,y,0,.135,.063,.39)
+      if(d.a!==1)for(const y of [.25,.38,.51,1.89,2.02]) local('stripe',i*.882,y,0,.135,.063,.39)
       const side=roomAt({x:x+(v?i:0),z:z+(v?0:i)})
       const dest=d.a===side.id?d.b:d.a
       const rot=v?i*pi/2:i>0?0:pi
       poster(signs[dest-1],x+(v?i*.129:0),2.61,z+(v?0:i*.129),1.87,.468,rot)
       local('black',0,2.95,i*.23,.79,.16,.25)
-      local('dim',0,2.874,i*.24,.58,.036,.19)
+      local('frame',0,2.874,i*.24,.58,.036,.19)
       bulb(x+(v?i*.42:0),2.85,z+(v?0:i*.42),dest===1?1:0)
-      local('dim',i*.88,1.48,0,.025,.36,.386)
+      local('frame',i*.88,1.48,0,.055,.36,.386)
     }
   }
   for(const p of props){
@@ -251,7 +253,7 @@ export function buildAnnex(scene){
       cyl('brass',x+side*.17,2.62,z-f*.12,.053,1.18,.053)
       for(const y of [.91,1.79])box('brass',x+side*.31,y,z+f*.11,.032,.032,.04)
     }
-    poster(enamel(id?'BREAKER 0'+id:'LIFT GATE','',true),x,1.86,z+f*.134,.72,.18,f>0?0:pi)
+    poster(enamel(id?'BREAKER 0'+id:'LIFT GATE','',true,zone(p.room)),x,1.86,z+f*.134,.72,.18,f>0?0:pi)
     const lever=new T.Group()
     lever.position.set(x,1.33,z+f*.13)
     const arm=new T.Mesh(new T.BoxGeometry(.12,.12,.32),m.brass)
@@ -263,22 +265,37 @@ export function buildAnnex(scene){
     const strip=new T.Mesh(new T.BoxGeometry(.58,.06,.04),m.glow)
     strip.position.set(x,.914,z+f*.136)
     scene.add(strip)
-    levers.push({lever,strip,p})
+    levers.push({lever,strip,p,core:cores.get(p.room)})
     bulb(x,2.15,z+.42*f,2)
-    if(id)poster(enamel('LINE  0'+id,'',true),x,2.48,z+.11*f,1.36,.34)
+    if(id)poster(enamel('LINE  0'+id,'',true,zone(p.room)),x,2.48,z+.11*f,1.36,.34)
   }
   for(const side of [-1,1]){
+    const jamb=30+side*2.27
+    box('frame',jamb,1.57,51.3,.19,3.14,.27)
+    box('black',jamb,1.57,51.45,.14,3.14,.067)
+    box(cores.get(1),jamb,1.96,51.494,.064,1.33,.03)
+    box('frame',30+side*1.45,3.055,50.25,.47,.24,2.45)
+    box(cores.get(1),30+side*1.45,2.921,50.25,.31,.035,2.24)
+    bulb(30+side*1.45,2.86,50.25,1)
     const gate=new T.Group()
     for(let n=0;n<15;n++){
       const rail=new T.Mesh(new T.BoxGeometry(.035,2.88,.045),m.frame)
       rail.position.set(n*.16*side,1.47,0)
       gate.add(rail)
     }
+    for(const y of [.18,.96,2.74]){
+      const bar=new T.Mesh(new T.BoxGeometry(2.3,.076,.074),m.frame)
+      bar.position.set(1.12*side,y,0)
+      gate.add(bar)
+    }
+    const edge=new T.Mesh(new T.BoxGeometry(.088,2.98,.12),m.frame)
+    edge.position.set(0,1.5,.02)
+    gate.add(edge)
     gate.position.set(2.26*side+30,0,51.3)
     gates.push(gate)
     scene.add(gate)
   }
-  poster(enamel('FREIGHT  /  B-4'),30,2.78,53.86,3,.75,pi)
+  poster(enamel('FREIGHT  /  B-4','',false,zone(1)),30,2.78,53.86,3,.75,pi)
   for(let i=0;i<2;i++){
     const x=i?9:27,z=i?.17:42.17
     cyl('frame',x,2.27,z,.69,.08,.69,pi/2)

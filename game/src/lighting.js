@@ -2,7 +2,7 @@ import * as T from 'three'
 import {buildAnnex} from './scenery.js'
 import {archivistRig,dynamoRig} from './figures.js'
 import {paint,seeded} from './surfaces.js'
-import {distance} from './annex.js'
+import {distance,zone} from './annex.js'
 
 // Integrate scattering only up to the first opaque surface along each view ray.
 function airborneLight(target){
@@ -11,7 +11,8 @@ function airborneLight(target){
     room:{value:target.texture},depth:{value:target.depthTexture},
     fov:{value:new T.Vector2()},power:{value:1},spread:{value:.42},
     offset:{value:new T.Vector3()},tint:{value:new T.Color()},clock:{value:0},
-    haze:{value:Array.from({length:4},()=>new T.Vector4())}
+    haze:{value:Array.from({length:4},()=>new T.Vector4())},
+    hazeTint:{value:Array.from({length:4},()=>new T.Vector3())}
   }
   const film=new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
@@ -23,6 +24,7 @@ function airborneLight(target){
       uniform float power,spread,clock;
       uniform vec3 offset,tint;
       uniform vec4 haze[4];
+      uniform vec3 hazeTint[4];
       uniform vec2 fov;
       varying vec2 st;
       float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
@@ -50,7 +52,7 @@ function airborneLight(target){
           vec3 miss=center-view*along;
           float d2=dot(miss,miss);
           float glow=.066/(.056+d2)+.15*exp(-d2*.41);
-          color+=vec3(1.,.405,.079)*glow*haze[i].w*smoothstep(.3,2.,along);
+          color+=hazeTint[i]*glow*haze[i].w*smoothstep(.3,2.,along);
         }
         vec2 edge=st-.5;
         color*=1.-.68*smoothstep(.11,.57,dot(edge,edge));
@@ -97,6 +99,10 @@ export function projection(canvas){
   spot.shadow.normalBias=.012
   spot.shadow.camera.near=.12
   scene.add(ambient,spot,spot.target,camera)
+  const shaft=new T.PointLight(0x7ce0f4,0,8,1.6)
+  shaft.position.set(30,2.71,52.32)
+  const alarm=new T.PointLight(0xd9412e,0,8,1.5)
+  scene.add(shaft,alarm)
   const pools=Array.from({length:4},()=>{
     const p=new T.PointLight(0xffa240,4,8,1.68)
     scene.add(p)
@@ -135,6 +141,7 @@ export function projection(canvas){
   resize(Math.min(1,1600/innerWidth))
   addEventListener('resize',()=>resize(Math.min(1,1600/innerWidth)))
   function render(s){
+    const palette=zone(s.room)
     const t=s.time+s.fall
     const drop=s.end==='lost'?Math.min(1,s.fall*1.5)**2:0
     const ascent=s.end==='won'?Math.min(1,s.fall*.67):0
@@ -143,7 +150,14 @@ export function projection(canvas){
     camera.position.set(s.x,T.MathUtils.lerp(s.eye+bob,.225,drop),s.z)
     camera.rotation.set(s.pitch*(1-drop)-.078*drop+shock*.08*Math.sin(44*t),
       -s.yaw+ascent*Math.PI,drop*.489+shock*.084*Math.sin(t*38)+.004*Math.cos(s.gait),'YXZ')
-    if(ascent) camera.position.set(30,1.62+ascent*.86,52.9)
+    if(ascent){
+      const yaw=Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw))
+      camera.rotation.set(T.MathUtils.lerp(s.pitch,-.195,ascent),-yaw*(1-ascent),0,'YXZ')
+      camera.position.set(T.MathUtils.lerp(s.x,30,ascent),1.62+ascent*.51,T.MathUtils.lerp(s.z,52.92,ascent))
+    }
+    shaft.intensity=(s.room===1?2:0)+ascent*21
+    alarm.position.set(s.x,1.73,s.z)
+    alarm.intensity=drop*15
     const power=s.lit?(.22+.78*Math.min(1,s.charge/58))*(s.charge<18?.83+.17*Math.sin(t*36):1):0
     const offset=uniforms.offset.value
     offset.set(.28-drop*.56,-.22+.19*drop+(s.winding?.062:0),-.51)
@@ -153,15 +167,19 @@ export function projection(canvas){
     spot.target.position.set(1.46*drop,0,-7).applyQuaternion(camera.quaternion).add(camera.position)
     spot.angle=.30+.15*power
     spot.distance=11+9*power
-    spot.intensity=power*(147+drop*91)
+    spot.intensity=power*(s.room===11?81:147)*(1-.76*drop)*(1-ascent)
     spot.color.setRGB(1,.26+.235*power,.075+.082*power)
     uniforms.tint.value.copy(spot.color)
     uniforms.clock.value=t
-    uniforms.power.value=power
+    uniforms.power.value=power*(1-ascent)
     uniforms.spread.value=Math.tan(spot.angle)*.5
-    ambient.intensity=s.phase===3?.56:.72
+    scene.background.setHex(palette.fog)
+    scene.fog.color.copy(scene.background)
+    ambient.color.setHex(palette.sky)
+    ambient.groundColor.setHex(palette.light)
+    ambient.intensity=(s.phase===3?.63:.82)+ascent*.85
     scene.fog.density=s.phase===3?.083:.064
-    motes.visible=s.lit
+    motes.visible=s.lit && ascent<.5
     motes.rotation.z=t*.016
     motes.position.y=.045*Math.sin(t*.85)
     motes.material.opacity=.19*power
@@ -177,21 +195,29 @@ export function projection(canvas){
     let n=0
     for(const p of pilots){
       if(!p.lamp.visible || pools.slice(0,n).some(l=>distance(l.position,p)<1.2)) continue
-      const l=pools[n],haze=uniforms.haze.value[n++]
+      const l=pools[n],haze=uniforms.haze.value[n]
+      uniforms.hazeTint.value[n++].set(...p.palette.haze)
+      l.color.setHex(p.palette.light)
       l.position.set(p.x,p.y-.19,p.z)
       l.intensity=(p.priority===3?14:p.priority===2?8:6.7)*(.94+.06*Math.sin(15*t+p.x))
+      if(p.palette===zone(11))l.intensity*=1.55
+      if(p.palette===zone(1))l.intensity*=1.4+ascent
+      if(p.palette===zone(12))l.intensity*=1.64
+      if(p.palette!==palette)l.intensity*=1-.86*Math.max(ascent,drop)
       axis.copy(l.position).applyMatrix4(camera.matrixWorldInverse)
-      haze.set(axis.x,axis.y,axis.z,p.priority===3?Math.min(.78,.036+p.dist*p.dist*.006):.061)
+      const density=(p.priority===3?Math.min(.78,.036+p.dist*p.dist*.006):.061)*
+        (p.palette===palette?1:1-.86*Math.max(ascent,drop))
+      haze.set(axis.x,axis.y,axis.z,density*(p.palette===zone(1)?1+ascent*3:1))
       if(n===pools.length) break
     }
     while(n<pools.length){
       uniforms.haze.value[n].w=0
       pools[n++].intensity=0
     }
-    for(const {p,lever,strip} of levers){
+    for(const {p,lever,strip,core} of levers){
       const on=p.id?s.fixed.has(p.id):s.fixed.size===4
       lever.rotation.x=(on?-.72:.72)*p.face
-      strip.material=on || Math.sin(t*4)>0?m.glow:m.dim
+      strip.material=on || Math.sin(t*4)>0?core:m.black
     }
     gates.forEach((g,i)=>g.position.x=30+(i?1:-1)*(2.26-2.26*ascent))
     rig(s)

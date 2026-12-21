@@ -1,10 +1,20 @@
-import {rooms,doors,panels,distance,bearing} from './annex.js'
+import {rooms,doors,panels,distance,bearing,zone} from './annex.js'
 
 const byId=id=>document.getElementById(id)
 const put=(id,value)=>{if(byId(id).textContent!==value) byId(id).textContent=value}
 const pad=n=>String(n).padStart(2,'0')
 const clock=s=>pad(Math.floor(s.time/60))+':'+pad(Math.floor(s.time%60))
 const phase=s=>'PHASE '+['','I','II','III'][s.phase]
+let currentPalette
+function setLighting(id){
+  const palette=zone(id)
+  if(currentPalette===palette)return
+  currentPalette=palette
+  const style=document.documentElement.style
+  style.setProperty('--gold',palette.accent)
+  style.setProperty('--core',palette.core)
+  style.setProperty('--rule',palette.accent+'73')
+}
 function marks(id,max,value){
   const el=byId(id)
   while(el.children.length<max) el.append(document.createElement('i'))
@@ -41,6 +51,7 @@ function plan(s){
   c.fill()
 }
 export function instruments(s,muted,map){
+  setLighting(s.room)
   const e=s.enemy,n=s.fixed.size
   const threat=distance(s,e)<9 && !e.hidden
   put('location','B-4   /   '+rooms[s.room-1].name.toUpperCase())
@@ -65,6 +76,7 @@ export function instruments(s,muted,map){
   if(map) plan(s)
 }
 export function panel(mode,s,muted){
+  setLighting(s.room)
   const ui=byId('panel')
   const game=mode==='play'||mode==='fall'
   byId('hud').hidden=mode!=='play'
@@ -92,17 +104,18 @@ export function panel(mode,s,muted){
       '<dt>ESC / M</dt><dd>Pause / mute. After the blackout, keep the lamp above 20%.</dd></dl>'+
       button('back','Back',true)+'</div>'
   }else if(mode==='title'){
-    body=header+'<h1>LOW WATT</h1><p>Every turn of the crank buys you light.<br>Every click tells it where you are.</p>'+
+    body=header+'<h1>LOW WATT</h1><div class="numbers">14 rooms, 4 breakers, 3 pursuit phases,</div>'+
+      '<p>a hand-crank lamp that calls the Archivist</p>'+
       '<nav>'+button('start','Descend  [Enter]',true)+help+audio+'</nav>'+
       '<footer>Restore four breakers. Return to the freight lift.<br>WASD move &nbsp; · &nbsp; R wind &nbsp; · &nbsp; F lamp &nbsp; · &nbsp; E use &nbsp; · &nbsp; TAB map</footer>'
   }else if(mode==='pause'){
     body=header+'<h2>SHIFT PAUSED</h2><nav>'+button('resume','Resume [Esc]',true)+help+audio+'</nav><nav>'+button('start','Restart [R]')+title+'</nav>'
   }else{
-    ui.className='end'
     const lost=s.end==='lost'
+    ui.className=lost?'end defeat':'end escape'
     body='<div class="kicker">ANNEX B-4 &nbsp; / &nbsp; SHIFT REPORT</div><h2>'+(lost?'FILAMENT LOST':'ASCENT COMPLETE')+'</h2>'+
       '<p>'+(lost?'It filed your name with the others.':'The lift stopped. The clicking below did not.')+'</p>'+
-      '<div class="ledger">BREAKERS '+s.fixed.size+'/4 · ROOMS '+s.seen.size+'/14 · '+phase(s)+' · '+clock(s)+'</div>'+
+      '<div class="ledger">BREAKERS '+s.fixed.size+'/4 · ROOMS '+s.seen.size+'/14 · INTEGRITY '+s.hp+'/3 · '+phase(s)+' · '+clock(s)+'</div>'+
       '<nav>'+retry+title+'</nav>'
   }
   ui.innerHTML='<article>'+body+'</article>'

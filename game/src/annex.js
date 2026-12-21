@@ -27,6 +27,15 @@ export const doors = [
 })
 
 export const roomAt = ({x,z}) => rooms.find(r=>x>=r.l && x<r.r && z>=r.t && z<r.b)
+const archive={accent:'#E89A3C',core:'#FFE6B0',light:0xf09a3e,fog:0x090807,sky:0xe1e3fc,haze:[.96,.56,.16]}
+const pump={accent:'#4BD694',core:'#B6FFE0',light:0x3fd48e,fog:0x060c0a,sky:0x73eab8,haze:[.18,.84,.52]}
+const boiler={accent:'#E04A35',core:'#FFB09E',light:0xd9412e,fog:0x0d0607,sky:0xff756b,haze:[.90,.22,.14]}
+const lift={accent:'#62C8EE',core:'#CCF4FF',light:0x4da8da,fog:0x060a10,sky:0x85ceff,haze:[.26,.72,.92]}
+export function zone(id){
+  if(id===1)return lift
+  if(id===11 || id>=7 && id<=9)return pump
+  return id>=12?boiler:archive
+}
 export const distance = (a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const bearing = (a,b)=>Math.atan2(b.x-a.x,a.z-b.z)
 export const walls = [], props = []

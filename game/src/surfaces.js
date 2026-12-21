@@ -104,14 +104,14 @@ export function surfaces(){
   return kit
 }
 
-export function enamel(text,number='',large=false){
+export function enamel(text,number='',large=false,palette){
   const map=paint(512,128,(c,w,h)=>{
     c.fillStyle='#201f1a'
     c.fillRect(0,0,w,h)
-    c.strokeStyle='#bc9054'
+    c.strokeStyle=palette?.accent||'#bc9054'
     c.lineWidth=4
     c.strokeRect(5,5,w-10,h-10)
-    c.fillStyle='#dea755'
+    c.fillStyle=palette?.accent||'#dea755'
     if(number){
       c.fillRect(12,12,110,104)
       c.fillStyle='#211e1c'
@@ -120,7 +120,7 @@ export function enamel(text,number='',large=false){
       c.fillText(number,67,91,105)
     }
     c.textAlign='center'
-    c.fillStyle='#f7deae'
+    c.fillStyle=palette?.core||'#f7deae'
     c.font='bold '+(large?78:53)+'px Arial'
     c.fillText(text,number?317:256,86,number?350:466)
     const r=seeded(2129)
@@ -129,5 +129,5 @@ export function enamel(text,number='',large=false){
       c.fillRect(r()*512,r()*128,r()*4,r()*3)
     }
   })
-  return new T.MeshBasicMaterial({map,color:0xe8c08c,toneMapped:false})
+  return new T.MeshBasicMaterial({map,color:palette?0xdcdcdc:0xe8c08c,toneMapped:false})
 }

@@ -1,0 +1,10 @@
+PASS  Freight lift locked before power
+PASS  ASCENT COMPLETE   B2@1346  B3@2459  B4@3059  B1@5030  LIFT@7154   ticks=7154 rooms=11 hp=3 winding clicks=76
+PASS  ASCENT COMPLETE   B3@1983  B4@2583  B2@3686  B1@5531  LIFT@7637   ticks=7637 rooms=11 hp=2 winding clicks=76
+PASS  FILAMENT LOST   B1@1751  B2@3906  B3@4997   ticks=5941 rooms=9 hp=0 winding clicks=70
+Chrome  [E] RESTORE BREAKER 02
+Chrome  [E] RESTORE BREAKER 03
+Chrome  [E] RESTORE BREAKER 04
+Chrome  [E] RESTORE BREAKER 01
+Chrome  [E] PULL LIFT GATE
+PASS  Chrome ASCENT COMPLETE  BREAKERS 4/4 · ROOMS 11/14 · INTEGRITY 1/3 · PHASE III · 01:08  |  retry OK
